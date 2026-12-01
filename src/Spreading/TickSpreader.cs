@@ -6,6 +6,7 @@ using System.Reflection;
 
 using HarmonyLib;
 
+using SteadyTicks.Ai;
 using SteadyTicks.Profiling;
 
 using TaleWorlds.CampaignSystem;
@@ -56,7 +57,7 @@ namespace SteadyTicks.Spreading
         {
             var self = typeof(TickSpreader);
 
-            // Also switches the profiler on and off, so it stays in place even if spreading can't work.
+            // Also switches the profiler and the distant AI patch on and off, so it stays in place even if spreading can't work.
             // Runs just after the profiler's own Campaign.Tick prefix, so the campaign tick time includes the queue.
             Patching.Apply(harmony, "Spread.Drain", AccessTools.Method(typeof(Campaign), "Tick", Type.EmptyTypes),
                 prefix: Patching.Own(self, nameof(DrainPrefix)), prefixPriority: Priority.VeryHigh);
@@ -363,6 +364,7 @@ namespace SteadyTicks.Spreading
         private static void DrainPrefix()
         {
             FrameProfiler.CheckToggle();
+            DistantAiThrottle.CheckToggle();
             TrackFrameHours();
 
             if (!_discovered)

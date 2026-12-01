@@ -64,7 +64,7 @@ With the profiler on it also writes, every 10 seconds of map time:
 - `SteadyTicks.summary.log`: totals for the session by mod and by listener.
 - `SteadyTicks.patches.log` (once per session): every game method other mods patch with Harmony.
 
-Turning the profiler on causes a short pause while it sets up timing for every listener and installs its timing patches; turning it off removes both again. With the profiler off, none of its patches are in the game, so Steady Ticks only appears in crash reports that pass through the ticks it spreads, hero healing or the distant AI check.
+Turning the profiler on causes a short pause while it sets up timing for every listener and installs its timing patches; turning it off removes both again. With the profiler off, none of its patches are in the game. The same goes for Slow Down Distant AI: its patch is only there while the setting is on. So by default Steady Ticks only appears in crash reports that pass through the ticks it spreads or hero healing.
 
 ## Translations
 

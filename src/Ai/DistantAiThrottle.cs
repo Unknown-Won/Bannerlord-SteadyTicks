@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 using HarmonyLib;
@@ -34,20 +35,65 @@ namespace SteadyTicks.Ai
         private static float _sightRange;
         private static int _cleanupDay = -1;
 
-        public static void Apply(Harmony harmony)
+        /// <summary>
+        /// The rethink patch exists only while the setting is on (it is off by default), under its own Harmony id, so with the
+        /// setting off Steady Ticks never appears in the stack trace of a crash in the game's hourly AI.
+        /// </summary>
+        internal const string HarmonyId = "steadyticks.bannerlord.distantai";
+
+        private static Harmony? _harmony;
+
+        public static bool Installed { get; private set; }
+
+        /// <summary>The rethink patch. Called when the setting turns on, and by tools\PatchCheck to check the target.</summary>
+        internal static void Apply(Harmony harmony)
         {
-            try
+            if (_lastSpeed is null)
             {
-                _lastSpeed = AccessTools.FieldRefAccess<MobileParty, float>("_lastCalculatedSpeed");
-            }
-            catch
-            {
-                _lastSpeed = null;
-                Log.Warn("Distant AI: party speed field not found, using 5 map units per hour");
+                try
+                {
+                    _lastSpeed = AccessTools.FieldRefAccess<MobileParty, float>("_lastCalculatedSpeed");
+                }
+                catch
+                {
+                    Log.Warn("Distant AI: party speed field not found, using 5 map units per hour");
+                }
             }
 
             Patching.Apply(harmony, "DistantAi.Rethink", AccessTools.Method(typeof(AiPartyThinkBehavior), "PartyHourlyAiTick", new[] { typeof(MobileParty) }),
                 prefix: Patching.Own(typeof(DistantAiThrottle), nameof(Prefix)), prefixPriority: Priority.Low);
+        }
+
+        /// <summary>Installs or removes the patch to follow the setting. Called every campaign tick from an always-on patch.</summary>
+        public static void CheckToggle() => Set(Settings.Current.ThrottleDistantAi);
+
+        public static void Set(bool on)
+        {
+            if (on == Installed)
+            {
+                return;
+            }
+
+            try
+            {
+                _harmony ??= new Harmony(HarmonyId);
+                if (on)
+                {
+                    Apply(_harmony);
+                }
+                else
+                {
+                    _harmony.UnpatchAll(HarmonyId);
+                    Clear();
+                }
+
+                Installed = on;
+                Log.Write(on ? "Distant AI: patch installed" : "Distant AI: patch removed");
+            }
+            catch (Exception e)
+            {
+                Log.Error("Distant AI: patch", e);
+            }
         }
 
         public static void Clear()

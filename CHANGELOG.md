@@ -2,7 +2,7 @@
 
 ## 1.0.5
 
-- The profiler's timing patches are now installed only while Enable Profiler is on. With the profiler off, Steady Ticks patches far fewer game methods (12 instead of 39), so it shows up in far fewer crash reports for crashes it has nothing to do with.
+- The profiler's timing patches are now installed only while Enable Profiler is on, and the Slow Down Distant AI patch only while that setting is on. With both off (the default), Steady Ticks patches 11 game methods instead of 39, so it shows up in far fewer crash reports for crashes it has nothing to do with.
 - All texts in the settings can now be translated (see TRANSLATING.md).
 
 ## 1.0.4

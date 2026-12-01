@@ -55,8 +55,10 @@ internal static class Program
         asm.GetType("SteadyTicks.SubModule")!.GetMethod("ApplyPatches", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { harmony });
         bool hooksOk = ProfilerHooksTest(asm);
 
-        // The profiler's timing patches are only installed in game while it's on; apply them here too to check their targets.
+        // The profiler's timing patches and the distant AI patch are only installed in game while their settings are on;
+        // apply them here too to check their targets.
         asm.GetType("SteadyTicks.Profiling.ProfilerHooks")!.GetMethod("Apply", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { harmony });
+        asm.GetType("SteadyTicks.Ai.DistantAiThrottle")!.GetMethod("Apply", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { harmony });
 
         var failed = (IList)asm.GetType("SteadyTicks.Patching")!.GetField("Failed", BindingFlags.Static | BindingFlags.Public)!.GetValue(null)!;
         int count = 0;
@@ -95,8 +97,18 @@ internal static class Program
         set.Invoke(null, new object[] { false });
         bool off = !Owns(tick, id) && (Harmony.GetPatchInfo(mapState)?.Owners.Count ?? 0) == 0 && Owns(tick, "steadyticks.patchcheck");
 
-        bool ok = before && on && off;
-        Console.WriteLine($"Profiler hooks test: off at load {before}, installed {on}, removed cleanly {off} -> {(ok ? "OK" : "FAILED")}");
+        // The distant AI patch works the same way, on a method nothing else of the mod patches.
+        var ai = mod.GetType("SteadyTicks.Ai.DistantAiThrottle")!;
+        var think = AccessTools.Method(AccessTools.TypeByName("TaleWorlds.CampaignSystem.CampaignBehaviors.AiBehaviors.AiPartyThinkBehavior"), "PartyHourlyAiTick");
+        string aiId = (string)ai.GetField("HarmonyId", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+        bool aiBefore = (Harmony.GetPatchInfo(think)?.Owners.Count ?? 0) == 0;
+        AccessTools.Method(ai, "Set").Invoke(null, new object[] { true });
+        bool aiOn = Owns(think, aiId);
+        AccessTools.Method(ai, "Set").Invoke(null, new object[] { false });
+        bool aiOff = (Harmony.GetPatchInfo(think)?.Owners.Count ?? 0) == 0;
+
+        bool ok = before && on && off && aiBefore && aiOn && aiOff;
+        Console.WriteLine($"Profiler hooks test: off at load {before}, installed {on}, removed cleanly {off}; distant AI off at load {aiBefore}, installed {aiOn}, removed {aiOff} -> {(ok ? "OK" : "FAILED")}");
         return ok;
     }
 
