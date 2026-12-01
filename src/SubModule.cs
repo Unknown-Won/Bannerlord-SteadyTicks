@@ -43,14 +43,15 @@ namespace SteadyTicks
             }
         }
 
-        /// <summary>Every patch of the mod. Also called by tools\PatchCheck to verify the targets offline.</summary>
+        /// <summary>
+        /// Every patch that is always in place. The profiler's timing patches come and go with the profiler (ProfilerHooks).
+        /// Also called by tools\PatchCheck to verify the targets offline.
+        /// </summary>
         internal static void ApplyPatches(Harmony harmony)
         {
-            ProfilerPatches.Apply(harmony);
             TickSpreader.Apply(harmony);
             DistantAiThrottle.Apply(harmony);
             HeroHealing.Apply(harmony);
-            ListenerProfiler.Apply(harmony);
         }
 
         protected override void OnBeforeInitialModuleScreenSetAsRoot()

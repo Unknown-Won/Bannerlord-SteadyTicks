@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Steady Ticks: English texts. This file is also the template for translations.
+  To translate: copy this file into a language folder (for example Languages\DE), set the tag below
+  to that language, and translate only the text="..." values. Keep each id, and keep {WORDS} in braces
+  as they are: the mod fills them in. See TRANSLATING.md.
+-->
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="English" />
+  </tags>
+  <strings>
+    <string id="SteadyTicks_GroupSpread" text="Spread Ticks" />
+    <string id="SteadyTicks_GroupDistant" text="Distant AI" />
+    <string id="SteadyTicks_GroupLessOften" text="Less Frequent Work" />
+    <string id="SteadyTicks_GroupProfiler" text="Profiler" />
+    <string id="SteadyTicks_SpreadTicks" text="Spread Hourly and Daily Ticks" />
+    <string id="SteadyTicks_SpreadTicksHint" text="Runs the game's own hourly, daily and weekly tick work over the next frames instead of all in one frame. Other mods follow 'Spread Other Mods Too'. [ Default: ON ]" />
+    <string id="SteadyTicks_TimePerFrame" text="Time Per Frame (ms)" />
+    <string id="SteadyTicks_TimePerFrameHint" text="How much spread-out tick work may run in one frame. More is used when needed to finish before the next in-game hour. A listener that alone takes longer gets a frame to itself. [ Default: 2.0 ]" />
+    <string id="SteadyTicks_SpreadAllMods" text="Spread Other Mods Too" />
+    <string id="SteadyTicks_SpreadAllModsHint" text="Also spread other mods' hourly, daily and weekly work. It still runs once per tick, within the same in-game hour. To keep a mod exactly on the hour, untick it on the 'Steady Ticks: Mods' page (shown once a campaign is loaded). [ Default: ON ]" />
+    <string id="SteadyTicks_HealHeroes" text="Heal Heroes Every 4 Hours" />
+    <string id="SteadyTicks_HealHeroesHint" text="Heroes outside a party heal every 4 hours by 4 hours' worth instead of every hour. Same healing per day. [ Default: ON ]" />
+    <string id="SteadyTicks_DistantAi" text="Slow Down Distant AI" />
+    <string id="SteadyTicks_DistantAiHint" text="Parties well outside your sight rethink their plans less often. Nearby parties, armies, battles and sieges are never slowed. [ Default: OFF ]" />
+    <string id="SteadyTicks_RethinkSlowdown" text="Rethink Slowdown" />
+    <string id="SteadyTicks_RethinkSlowdownHint" text="How many times less often distant parties rethink. The game rethinks every 6 hours, so x2 means every 12 hours. [ Default: x2 ]" />
+    <string id="SteadyTicks_SafetyMargin" text="Safety Margin (hours)" />
+    <string id="SteadyTicks_SafetyMarginHint" text="A party counts as distant only if it could not reach your sight range within this many in-game hours, using both parties' current speeds. [ Default: 12 ]" />
+    <string id="SteadyTicks_IncludeYourClan" text="Include Your Clan" />
+    <string id="SteadyTicks_IncludeYourClanHint" text="Also slow down your own clan's distant parties. [ Default: OFF ]" />
+    <string id="SteadyTicks_EnableProfiler" text="Enable Profiler" />
+    <string id="SteadyTicks_EnableProfilerHint" text="Writes FPS and campaign map timings to SteadyTicks.log and SteadyTicks.profile.csv in the game's ModLogs folder. [ Default: OFF ]" />
+    <string id="SteadyTicks_ReportEvery" text="Report Every (seconds)" />
+    <string id="SteadyTicks_ReportEveryHint" text="Real seconds of map time per profiler report. [ Default: 10 ]" />
+    <string id="SteadyTicks_ModsPage" text="Steady Ticks: Mods" />
+    <string id="SteadyTicks_GroupSpreadMods" text="Spread These Mods" />
+    <string id="SteadyTicks_ModHint" text="Spread this mod's hourly, daily and weekly listeners ({HOURLY} hourly, {DAILY} daily, {WEEKLY} weekly) over the next frames. Untick to run them exactly on the hour, as the game does. [ Default: ON ]" />
+  </strings>
+</base>

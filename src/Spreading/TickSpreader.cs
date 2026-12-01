@@ -54,6 +54,13 @@ namespace SteadyTicks.Spreading
 
         public static void Apply(Harmony harmony)
         {
+            var self = typeof(TickSpreader);
+
+            // Also switches the profiler on and off, so it stays in place even if spreading can't work.
+            // Runs just after the profiler's own Campaign.Tick prefix, so the campaign tick time includes the queue.
+            Patching.Apply(harmony, "Spread.Drain", AccessTools.Method(typeof(Campaign), "Tick", Type.EmptyTypes),
+                prefix: Patching.Own(self, nameof(DrainPrefix)), prefixPriority: Priority.VeryHigh);
+
             if (!ResolveInternals())
             {
                 Patching.Failed.Add("Spread ticks");
@@ -61,16 +68,12 @@ namespace SteadyTicks.Spreading
                 return;
             }
 
-            var self = typeof(TickSpreader);
             Patching.Apply(harmony, "Spread.Hourly", AccessTools.Method(typeof(CampaignEvents), nameof(CampaignEvents.HourlyTick), Type.EmptyTypes),
                 prefix: Patching.Own(self, nameof(HourlyPrefix)));
             Patching.Apply(harmony, "Spread.Daily", AccessTools.Method(typeof(CampaignEvents), nameof(CampaignEvents.DailyTick), Type.EmptyTypes),
                 prefix: Patching.Own(self, nameof(DailyPrefix)));
             Patching.Apply(harmony, "Spread.Weekly", AccessTools.Method(typeof(CampaignEvents), nameof(CampaignEvents.WeeklyTick), Type.EmptyTypes),
                 prefix: Patching.Own(self, nameof(WeeklyPrefix)));
-            // Runs just after the profiler's own Campaign.Tick prefix, so the campaign tick time includes the queue.
-            Patching.Apply(harmony, "Spread.Drain", AccessTools.Method(typeof(Campaign), "Tick", Type.EmptyTypes),
-                prefix: Patching.Own(self, nameof(DrainPrefix)), prefixPriority: Priority.VeryHigh);
             Patching.Apply(harmony, "Spread.FlushBeforeSave", AccessTools.Method(typeof(SaveHandler), "SaveTick", Type.EmptyTypes),
                 prefix: Patching.Own(self, nameof(SaveTickPrefix)));
             // An object that is done (a mod's quest, a behavior) removes its listeners. The game then never calls them again, so neither may the queue.
@@ -359,6 +362,7 @@ namespace SteadyTicks.Spreading
 
         private static void DrainPrefix()
         {
+            FrameProfiler.CheckToggle();
             TrackFrameHours();
 
             if (!_discovered)

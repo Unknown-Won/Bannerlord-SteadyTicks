@@ -53,6 +53,10 @@ internal static class Program
         var asm = Assembly.LoadFrom(dll);
         var harmony = new Harmony("steadyticks.patchcheck");
         asm.GetType("SteadyTicks.SubModule")!.GetMethod("ApplyPatches", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { harmony });
+        bool hooksOk = ProfilerHooksTest(asm);
+
+        // The profiler's timing patches are only installed in game while it's on; apply them here too to check their targets.
+        asm.GetType("SteadyTicks.Profiling.ProfilerHooks")!.GetMethod("Apply", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { harmony });
 
         var failed = (IList)asm.GetType("SteadyTicks.Patching")!.GetField("Failed", BindingFlags.Static | BindingFlags.Public)!.GetValue(null)!;
         int count = 0;
@@ -69,7 +73,31 @@ internal static class Program
         Console.WriteLine($"Party speed field: {(speedField is null ? "MISSING" : "ok")}");
         bool profiledOk = ProfiledTest(asm);
         bool modOk = ModSpreadTest(asm);
-        return failed.Count == 0 && spreadOk && profiledOk && modOk ? 0 : 1;
+        return failed.Count == 0 && hooksOk && spreadOk && profiledOk && modOk ? 0 : 1;
+    }
+
+    /// <summary>
+    /// Switching the profiler on installs its timing patches under their own Harmony id, and switching it off removes
+    /// exactly those: the mod's always-on patches on the same methods (Campaign.Tick, the hourly event) stay.
+    /// </summary>
+    private static bool ProfilerHooksTest(Assembly mod)
+    {
+        var hooks = mod.GetType("SteadyTicks.Profiling.ProfilerHooks")!;
+        string id = (string)hooks.GetField("HarmonyId", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+        var set = AccessTools.Method(hooks, "Set");
+        var tick = AccessTools.Method(AccessTools.TypeByName("TaleWorlds.CampaignSystem.Campaign"), "Tick", Type.EmptyTypes);
+        var mapState = AccessTools.Method(AccessTools.TypeByName("TaleWorlds.CampaignSystem.GameState.MapState"), "OnTick", new[] { typeof(float) });
+        bool Owns(MethodBase m, string owner) => Harmony.GetPatchInfo(m)?.Owners.Contains(owner) == true;
+
+        bool before = !Owns(tick, id) && !Owns(mapState, id);
+        set.Invoke(null, new object[] { true });
+        bool on = Owns(tick, id) && Owns(mapState, id) && Owns(tick, "steadyticks.patchcheck");
+        set.Invoke(null, new object[] { false });
+        bool off = !Owns(tick, id) && (Harmony.GetPatchInfo(mapState)?.Owners.Count ?? 0) == 0 && Owns(tick, "steadyticks.patchcheck");
+
+        bool ok = before && on && off;
+        Console.WriteLine($"Profiler hooks test: off at load {before}, installed {on}, removed cleanly {off} -> {(ok ? "OK" : "FAILED")}");
+        return ok;
     }
 
     /// <summary>Fires a patched hourly event with game and mod listeners and checks what runs when.</summary>

@@ -8,6 +8,8 @@ using MCM.Abstractions.Base.Global;
 using MCM.Abstractions.FluentBuilder;
 using MCM.Common;
 
+using TaleWorlds.Localization;
+
 namespace SteadyTicks.Spreading
 {
     /// <summary>
@@ -127,13 +129,13 @@ namespace SteadyTicks.Spreading
             try
             {
                 _settings?.Unregister();
-                var builder = BaseSettingsBuilder.Create(SettingsId, "Steady Ticks: Mods");
+                var builder = BaseSettingsBuilder.Create(SettingsId, "{=SteadyTicks_ModsPage}Steady Ticks: Mods");
                 if (builder is null)
                 {
                     return;
                 }
 
-                builder.SetFolderName("SteadyTicks").SetFormat("json2").CreateGroup("Spread These Mods", group =>
+                builder.SetFolderName("SteadyTicks").SetFormat("json2").CreateGroup("{=SteadyTicks_GroupSpreadMods}Spread These Mods", group =>
                 {
                     int order = 0;
                     foreach (var entry in Mods.Values.OrderBy(m => m.Display, StringComparer.OrdinalIgnoreCase))
@@ -143,8 +145,7 @@ namespace SteadyTicks.Spreading
                         {
                             e.Spread = v;
                             ByAssembly.Clear();
-                        }), b => b.SetOrder(order++).SetRequireRestart(false).SetHintText(
-                            $"Spread this mod's {Describe(e)} listeners over the next frames. Untick to run them exactly on the hour, as the game does. [ Default: ON ]"));
+                        }), b => b.SetOrder(order++).SetRequireRestart(false).SetHintText(Hint(e)));
                     }
                 });
 
@@ -157,6 +158,12 @@ namespace SteadyTicks.Spreading
             }
         }
 
-        private static string Describe(ModEntry e) => string.Join(", ", new[] { (e.Hourly, "hourly"), (e.Daily, "daily"), (e.Weekly, "weekly") }.Where(x => x.Item1 > 0).Select(x => $"{x.Item1} {x.Item2}"));
+        /// <summary>The mod's hint, built while a campaign is loaded, so the game's texts (and translations) are available.</summary>
+        private static string Hint(ModEntry e) =>
+            new TextObject("{=SteadyTicks_ModHint}Spread this mod's hourly, daily and weekly listeners ({HOURLY} hourly, {DAILY} daily, {WEEKLY} weekly) over the next frames. Untick to run them exactly on the hour, as the game does. [ Default: ON ]")
+                .SetTextVariable("HOURLY", e.Hourly)
+                .SetTextVariable("DAILY", e.Daily)
+                .SetTextVariable("WEEKLY", e.Weekly)
+                .ToString();
     }
 }

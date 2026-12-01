@@ -118,32 +118,42 @@ namespace SteadyTicks.Profiling
             }
         }
 
-        /// <summary>Called at the start of every campaign map frame.</summary>
-        public static long OnMapFrame()
+        /// <summary>
+        /// Turns the profiler on or off to follow the setting. Called every campaign tick from a patch that is always in place,
+        /// since the timing patches (including the map frame one below) only exist while the profiler is on.
+        /// </summary>
+        public static void CheckToggle()
         {
             bool enabled = Settings.Current.EnableProfiler;
-            if (enabled != Enabled)
+            if (enabled == Enabled)
             {
-                if (!enabled)
-                {
-                    ListenerProfiler.WriteSessionSummary(MsPerTick);
-                    ListenerProfiler.ResetSession();
-                }
-
-                ClearState();
-                Enabled = enabled;
-                if (enabled)
-                {
-                    Log.Activate();
-                    ListenerProfiler.WrapAll();
-                    if (!_patchReportWritten)
-                    {
-                        _patchReportWritten = true;
-                        ListenerProfiler.WritePatchReport();
-                    }
-                }
+                return;
             }
 
+            if (!enabled)
+            {
+                ListenerProfiler.WriteSessionSummary(MsPerTick);
+                ListenerProfiler.ResetSession();
+            }
+
+            ClearState();
+            Enabled = enabled;
+            ProfilerHooks.Set(enabled);
+            if (enabled)
+            {
+                Log.Activate();
+                ListenerProfiler.WrapAll();
+                if (!_patchReportWritten)
+                {
+                    _patchReportWritten = true;
+                    ListenerProfiler.WritePatchReport();
+                }
+            }
+        }
+
+        /// <summary>Called at the start of every campaign map frame while the timing patches are in place.</summary>
+        public static long OnMapFrame()
+        {
             if (!Enabled)
             {
                 return 0;
@@ -166,6 +176,7 @@ namespace SteadyTicks.Profiling
         {
             ListenerProfiler.ResetSession();
             Enabled = false;
+            ProfilerHooks.Set(false);
             _patchReportWritten = false;
             SessionFrames = 0;
             SessionMapTicks = 0;

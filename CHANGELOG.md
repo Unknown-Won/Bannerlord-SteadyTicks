@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5
+
+- The profiler's timing patches are now installed only while Enable Profiler is on. With the profiler off, Steady Ticks patches far fewer game methods (12 instead of 39), so it shows up in far fewer crash reports for crashes it has nothing to do with.
+- All texts in the settings can now be translated (see TRANSLATING.md).
+
 ## 1.0.4
 
 - Slow Down Distant AI: parties that a quest is using are never slowed, even when the quest lets them make their own decisions.
